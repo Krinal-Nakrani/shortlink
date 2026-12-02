@@ -18,3 +18,10 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Terraform: local state holds secrets, so never commit it
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log

@@ -1,0 +1,76 @@
+---
+- name: Deploy ShortLink from the published images
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Look for the data containers Terraform created
+      community.docker.docker_container_info:
+        name: "{{ item }}"
+      loop:
+        - shortlink-postgres
+        - shortlink-redis
+      register: data_containers
+
+    - name: Stop early if Terraform has not been applied
+      ansible.builtin.assert:
+        that:
+          - data_containers.results | selectattr('exists') | list | length == 2
+        fail_msg: "shortlink-postgres or shortlink-redis is missing. Run 'terraform apply' in the terraform folder first."
+        success_msg: "Terraform's data containers are present"
+
+    - name: Create the deployment directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0750"
+      loop:
+        - "{{ deploy_dir }}"
+        - "{{ deploy_dir }}/config"
+        - "{{ deploy_dir }}/logs"
+
+    - name: Generate the environment file
+      ansible.builtin.template:
+        src: env.j2
+        dest: "{{ deploy_dir }}/config/shortlink.env"
+        mode: "0600"
+
+    - name: Pull the ShortLink images from GHCR
+      community.docker.docker_image:
+        name: "{{ registry }}/{{ ghcr_owner }}/shortlink-{{ item.name }}"
+        tag: "{{ image_tag }}"
+        source: pull
+      loop: "{{ services }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Wait until PostgreSQL reports healthy
+      community.docker.docker_container_info:
+        name: shortlink-postgres
+      register: pg
+      until: pg.container.State.Health.Status == "healthy"
+      retries: 20
+      delay: 3
+
+    - name: Start the ShortLink services
+      community.docker.docker_container:
+        name: "shortlink-{{ item.name }}"
+        image: "{{ registry }}/{{ ghcr_owner }}/shortlink-{{ item.name }}:{{ image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        env_file: "{{ deploy_dir }}/config/shortlink.env"
+        networks:
+          - name: "{{ network_name }}"
+        published_ports: "{{ item.ports }}"
+      loop: "{{ services }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Wait until the API answers
+      ansible.builtin.uri:
+        url: http://localhost:8000/docs
+        status_code: 200
+      register: api
+      until: api.status == 200
+      retries: 20
+      delay: 3

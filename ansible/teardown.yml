@@ -1,0 +1,13 @@
+---
+- name: Remove the ShortLink services
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Remove the service containers
+      community.docker.docker_container:
+        name: "shortlink-{{ item.name }}"
+        state: absent
+      loop: "{{ services }}"
+      loop_control:
+        label: "{{ item.name }}"
