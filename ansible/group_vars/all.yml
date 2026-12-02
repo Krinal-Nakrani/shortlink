@@ -1,0 +1,22 @@
+---
+deploy_dir: "{{ lookup('env', 'HOME') }}/shortlink-deploy"
+
+registry: ghcr.io
+ghcr_owner: krinal-nakrani
+image_tag: "1.0.2"
+
+network_name: shortlink-net
+base_url: "http://localhost:8001"
+
+# Must match terraform/terraform.tfvars. Demo values only. Use Ansible Vault for real secrets.
+postgres_user: shortlink
+postgres_password: shortlink
+postgres_db: shortlink
+
+services:
+  - name: url-api
+    ports: ["8000:8000"]
+  - name: redirect-service
+    ports: ["8001:8001"]
+  - name: analytics-worker
+    ports: []
