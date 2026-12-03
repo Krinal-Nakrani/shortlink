@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: url-api
-          image: ghcr.io/krinal-nakrani/shortlink-url-api:1.0.2
+          image: ghcr.io/krinal-nakrani/shortlink-url-api:1.2.1
           ports:
             - containerPort: 8000
           envFrom:
@@ -34,7 +34,7 @@ spec:
                 name: shortlink-secret
           readinessProbe:
             httpGet:
-              path: /docs
+              path: /health
               port: 8000
             initialDelaySeconds: 3
             periodSeconds: 5
