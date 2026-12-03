@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redirect-service
+  namespace: shortlink
+  labels:
+    app: redirect-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: redirect-service
+  template:
+    metadata:
+      labels:
+        app: redirect-service
+    spec:
+      containers:
+        - name: redirect-service
+          image: ghcr.io/krinal-nakrani/shortlink-redirect-service:1.0.2
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: shortlink-config
+            - secretRef:
+                name: shortlink-secret
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: 8001
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /docs
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redirect-service
+  namespace: shortlink
+spec:
+  type: NodePort
+  selector:
+    app: redirect-service
+  ports:
+    - port: 8001
+      targetPort: 8001
+      nodePort: 30001
