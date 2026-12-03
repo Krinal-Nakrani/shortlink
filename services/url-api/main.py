@@ -109,3 +109,16 @@ def stats(code: str):
         "created_at": row[2].isoformat(),
         "clicks": row[3],
     }
+
+
+APP_VERSION = "1.1.0"
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "version": APP_VERSION}
+
+
+@app.get("/version")
+def version():
+    return {"version": APP_VERSION}
