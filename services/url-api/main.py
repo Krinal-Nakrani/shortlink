@@ -111,12 +111,13 @@ def stats(code: str):
     }
 
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
+FEATURES = {"analytics": True}
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "version": APP_VERSION}
+    return {"status": "ok", "analytics": FEATURES["analytic"]}
 
 
 @app.get("/version")
