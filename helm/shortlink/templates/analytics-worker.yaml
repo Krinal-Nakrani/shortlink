@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: analytics-worker
+spec:
+  replicas: {{ .Values.analyticsWorker.replicas }}
+  selector:
+    matchLabels:
+      app: analytics-worker
+  template:
+    metadata:
+      labels:
+        app: analytics-worker
+    spec:
+      containers:
+        - name: analytics-worker
+          image: {{ .Values.analyticsWorker.image.repository }}:{{ .Values.analyticsWorker.image.tag }}
+          envFrom:
+            - configMapRef:
+                name: shortlink-config
+            - secretRef:
+                name: {{ .Values.secretName }}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false

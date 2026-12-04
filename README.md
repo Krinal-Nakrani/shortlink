@@ -81,3 +81,19 @@ Tags: `sha-<commit>` for every push to `main`, `1.0.0` and `1.0` for releases,
 and `latest` for the newest release. Pull an image with:
 
     docker pull ghcr.io/krinal-nakrani/shortlink-url-api:1.0.0
+
+## Deploying to Kubernetes (Helm and ArgoCD)
+
+The Helm chart is in `helm/shortlink`. ArgoCD watches this repository and keeps the
+`shortlink` namespace in sync with it (see `argocd/application.yaml`).
+
+The Secret is not stored in Git. Create it once per cluster:
+
+    kubectl create secret generic shortlink-secret -n shortlink \
+      --from-literal=POSTGRES_USER=shortlink \
+      --from-literal=POSTGRES_PASSWORD=shortlink \
+      --from-literal=POSTGRES_DB=shortlink \
+      --from-literal=DATABASE_URL=postgresql://shortlink:shortlink@postgres:5432/shortlink
+
+To release a new version, change the image tag in `helm/shortlink/values.yaml`,
+open a pull request and merge it. ArgoCD does the rest.

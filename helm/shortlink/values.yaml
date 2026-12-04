@@ -1,0 +1,35 @@
+# Settings you can change without touching the templates.
+# The Secret is NOT part of this chart. It is created by hand (see the README).
+secretName: shortlink-secret
+
+config:
+  redisUrl: redis://redis:6379/0
+  baseUrl: http://localhost:8001
+  streamName: clicks
+
+postgres:
+  image: postgres:16-alpine
+  storage: 1Gi
+
+redis:
+  image: redis:7-alpine
+
+urlApi:
+  image:
+    repository: ghcr.io/krinal-nakrani/shortlink-url-api
+    tag: "1.1.0"
+  replicas: 2
+  nodePort: 30000
+
+redirectService:
+  image:
+    repository: ghcr.io/krinal-nakrani/shortlink-redirect-service
+    tag: "1.2.1"
+  replicas: 2
+  nodePort: 30001
+
+analyticsWorker:
+  image:
+    repository: ghcr.io/krinal-nakrani/shortlink-analytics-worker
+    tag: "1.2.1"
+  replicas: 1
