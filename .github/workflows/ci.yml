@@ -116,7 +116,7 @@ jobs:
           load: true
           pull: true
           tags: shortlink-scan/${{ matrix.service }}:ci
-          cache-from: type=gha,scope=${{ matrix.service }}
+          no-cache: true
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
       - name: Scan the image with Trivy
