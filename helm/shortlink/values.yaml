@@ -17,7 +17,7 @@ redis:
 urlApi:
   image:
     repository: ghcr.io/krinal-nakrani/shortlink-url-api
-    tag: "1.2.1"
+    tag: "1.1.0"
   replicas: 2
   nodePort: 30000
 
