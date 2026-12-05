@@ -97,3 +97,18 @@ The Secret is not stored in Git. Create it once per cluster:
 
 To release a new version, change the image tag in `helm/shortlink/values.yaml`,
 open a pull request and merge it. ArgoCD does the rest.
+
+## Monitoring
+
+Prometheus and Grafana run in the `monitoring` namespace and are deployed by ArgoCD from
+the `monitoring` folder (see `argocd/monitoring-application.yaml`).
+
+Create the Grafana admin Secret once per cluster (it is never committed):
+
+    kubectl create namespace monitoring
+    kubectl create secret generic grafana-admin -n monitoring \
+      --from-literal=admin-user=admin \
+      --from-literal=admin-password='choose-a-password'
+
+redirect-service exposes `redirects_total`, `redirect_latency_seconds` and `errors_total`
+on `/metrics`. Open Grafana with `kubectl port-forward -n monitoring svc/grafana 3000:3000`.
