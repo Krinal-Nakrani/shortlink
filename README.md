@@ -115,7 +115,7 @@ on `/metrics`. Open Grafana with `kubectl port-forward -n monitoring svc/grafana
 
 ### Monitoring evidence
 
-![ShortLink dashboard](docs/grafana-dashboard.png)
+![ShortLink dashboard](docs/grafana-dashboard.jpeg)
 
 The alert rule `High error rate` fires when more than 5% of redirect requests fail.
 Its definition is exported to `docs/grafana-alert-rule.yaml`.
