@@ -112,3 +112,10 @@ Create the Grafana admin Secret once per cluster (it is never committed):
 
 redirect-service exposes `redirects_total`, `redirect_latency_seconds` and `errors_total`
 on `/metrics`. Open Grafana with `kubectl port-forward -n monitoring svc/grafana 3000:3000`.
+
+### Monitoring evidence
+
+![ShortLink dashboard](docs/grafana-dashboard.png)
+
+The alert rule `High error rate` fires when more than 5% of redirect requests fail.
+Its definition is exported to `docs/grafana-alert-rule.yaml`.
